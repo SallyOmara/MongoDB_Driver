@@ -1,0 +1,398 @@
+C:\Users\Sally>mongosh
+Current Mongosh Log ID: 697c03cefdab88bfaa628c9f
+Connecting to:          mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.6.0
+Using MongoDB:          8.2.3
+Using Mongosh:          2.6.0
+
+For mongosh info see: https://www.mongodb.com/docs/mongodb-shell/
+
+------
+   The server generated these startup warnings when booting
+   2026-01-24T13:22:11.204+02:00: Access control is not enabled for the database. Read and write access to data and configuration is unrestricted
+------
+
+//=================> Question 1 :
+
+test> use librarySysDB
+switched to db librarySysDB
+librarySysDB> db.createCollection("books",{validator :{ title: {$type:"string" , $ne: ""}}})
+{ ok: 1 }
+---> or
+librarySysDB> db.createCollection("books",{validator :{ title: {$exist:true , $ne: ""}}})
+{ ok: 1 }
+
+//=================> Question 2 :
+
+librarySysDB> db.authors.insertOne({name: "Author1",nationality: "British"})
+{
+  acknowledged: true,
+  insertedId: ObjectId('697c07b0fdab88bfaa628ca0')
+}
+
+{
+  "_id": {
+    "$oid": "697c07b0fdab88bfaa628ca0"
+  },
+  "name": "Author1",
+  "nationality": "British"
+}
+
+
+//=================> Question 3 :
+
+librarySysDB> db.createCollection("logs", {capped: true,size: 1048576})
+{ ok: 1 }
+
+//=================> Question 4 :
+
+librarySysDB> db.books.createIndex({ title: 1 })
+title_1
+
+//=================> Question  5 : 
+
+librarySysDB> db.books.insertOne({title:"Books1",author:"Ali",year:1937,genres:["Fantasy","Adventure"]})
+{
+  acknowledged: true,
+  insertedId: ObjectId('697c83e65ea1d229f6628ca2')
+}
+
+{
+  "_id": {
+    "$oid": "697c83e65ea1d229f6628ca2"
+  },
+  "title": "Books1",
+  "author": "Ali",
+  "year": 1937,
+  "genres": [
+    "Fantasy",
+    "Adventure"
+  ]
+}
+
+//=================> Question 6 :
+
+librarySysDB> db.books.insertMany([{title: "Future",author: "George Orwell",year: 2020,genres: ["Science Fiction"]},{tittitle: "To Kill a Mockingbird",author: "Harper Lee",year: 1960,genres: ["Classic", "Fiction"]},genres: ["Dystopian", "SclibrarySysDB> db.books.insertMany([{title: "Future",author: "George Orwell",year: 2020,genres: ["Science Fiction"]},{title: "To Kill a Mockingbird",author: "Harper Lee",year: 1960,genres: ["Classic", "Fiction"]},{title: "Brave New World",author: "Aldous Huxley",year: 2006,genres: ["Dystopian", "Science Fiction"]}])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('697c86225ea1d229f6628ca3'),
+    '1': ObjectId('697c86225ea1d229f6628ca4'),
+    '2': ObjectId('697c86225ea1d229f6628ca5')
+  }
+}
+
+[{
+  "_id": {
+    "$oid": "697c86225ea1d229f6628ca3"
+  },
+  "title": "Future",
+  "author": "George Orwell",
+  "year": 2020,
+  "genres": [
+    "Science Fiction"
+  ]
+},
+{
+  "_id": {
+    "$oid": "697c86225ea1d229f6628ca4"
+  },
+  "title": "To Kill a Mockingbird",
+  "author": "Harper Lee",
+  "year": 1960,
+  "genres": [
+    "Classic",
+    "Fiction"
+  ]
+},
+{
+  "_id": {
+    "$oid": "697c86225ea1d229f6628ca5"
+  },
+  "title": "Brave New World",
+  "author": "Aldous Huxley",
+  "year": 2006,
+  "genres": [
+    "Dystopian",
+    "Science Fiction"
+  ]
+}]
+
+//=================> Question 7 :
+
+librarySysDB> db.logs.insertOne({book_id:"64b5c2d8a123456ef8901",action: "borrowed"})
+{
+  acknowledged: true,
+  insertedId: ObjectId('697c87d55ea1d229f6628ca6')
+}
+
+{
+  "_id": {
+    "$oid": "697c87d55ea1d229f6628ca6"
+  },
+  "book_id": "64b5c2d8a123456ef8901",
+  "action": "borrowed"
+}
+
+//=================> Question  8 :
+
+librarySysDB> db.books.updateOne({title:"Future"},{$set:{year:2022}})
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+
+//=================> Question  9 :
+
+librarySysDB> db.books.findOne({title:"Brave New World"})
+{
+  _id: ObjectId('697c86225ea1d229f6628ca5'),
+  title: 'Brave New World',
+  author: 'Aldous Huxley',
+  year: 2006,
+  genres: [ 'Dystopian', 'Science Fiction' ]
+}
+
+//=================> Question 10 :
+
+librarySysDB> db.books.find({year:{$gte: 1990, $lte: 2010}})
+[
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca5'),
+    title: 'Brave New World',
+    author: 'Aldous Huxley',
+    year: 2006,
+    genres: [ 'Dystopian', 'Science Fiction' ]
+  }
+]
+
+//=================> Question 11 :
+
+librarySysDB> db.books.find({genres: "Science Fiction"})
+[
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca3'),
+    title: 'Future',
+    author: 'George Orwell',
+    year: 2022,
+    genres: [ 'Science Fiction' ]
+  },
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca5'),
+    title: 'Brave New World',
+    author: 'Aldous Huxley',
+    year: 2006,
+    genres: [ 'Dystopian', 'Science Fiction' ]
+  }
+]
+
+//=================> Question 12 :
+
+librarySysDB> db.books.find().sort({ year: -1 }).skip(2).limit(3)
+[
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628cad'),
+    title: 'The Alchemist',
+    author: 'Paulo Coelho',
+    year: 1988,
+    genres: [ 'Adventure', 'Philosophy' ]
+  },
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca4'),
+    title: 'To Kill a Mockingbird',
+    author: 'Harper Lee',
+    year: 1960,
+    genres: [ 'Classic', 'Fiction' ]
+  },
+  {
+    _id: ObjectId('697c83e65ea1d229f6628ca2'),
+    title: 'Books1',
+    author: 'Ali',
+    year: 1937,
+    genres: [ 'Fantasy', 'Adventure' ]
+  }
+]
+
+//=================> Question 13 :
+
+librarySysDB> db.books.find({ year: { $type: "int" } })
+[
+  {
+    _id: ObjectId('697c83e65ea1d229f6628ca2'),
+    title: 'Books1',
+    author: 'Ali',
+    year: 1937,
+    genres: [ 'Fantasy', 'Adventure' ]
+  },
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca3'),
+    title: 'Future',
+    author: 'George Orwell',
+    year: 2022,
+    genres: [ 'Science Fiction' ]
+  },
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca4'),
+    title: 'To Kill a Mockingbird',
+    author: 'Harper Lee',
+    year: 1960,
+    genres: [ 'Classic', 'Fiction' ]
+  },
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca5'),
+    title: 'Brave New World',
+    author: 'Aldous Huxley',
+    year: 2006,
+    genres: [ 'Dystopian', 'Science Fiction' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628ca9'),
+    title: 'The Great Gatsby',
+    author: 'F. Scott Fitzgerald',
+    year: 1925,
+    genres: [ 'Classic', 'Fiction' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628caa'),
+    title: 'Moby Dick',
+    author: 'Herman Melville',
+    year: 1851,
+    genres: [ 'Adventure', 'Classic' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628cab'),
+    title: 'War and Peace',
+    author: 'Leo Tolstoy',
+    year: 1869,
+    genres: [ 'Historical Fiction', 'Philosophy' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628cac'),
+    title: 'Pride and Prejudice',
+    author: 'Jane Austen',
+    year: 1813,
+    genres: [ 'Romance', 'Classic' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628cad'),
+    title: 'The Alchemist',
+    author: 'Paulo Coelho',
+    year: 1988,
+    genres: [ 'Adventure', 'Philosophy' ]
+  }
+]
+
+//=================> Question 14 :
+
+librarySysDB> db.books.find({ genres: { $nin: ["Horror", "Science Fiction"] } })
+[
+  {
+    _id: ObjectId('697c83e65ea1d229f6628ca2'),
+    title: 'Books1',
+    author: 'Ali',
+    year: 1937,
+    genres: [ 'Fantasy', 'Adventure' ]
+  },
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca4'),
+    title: 'To Kill a Mockingbird',
+    author: 'Harper Lee',
+    year: 1960,
+    genres: [ 'Classic', 'Fiction' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628ca9'),
+    title: 'The Great Gatsby',
+    author: 'F. Scott Fitzgerald',
+    year: 1925,
+    genres: [ 'Classic', 'Fiction' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628caa'),
+    title: 'Moby Dick',
+    author: 'Herman Melville',
+    year: 1851,
+    genres: [ 'Adventure', 'Classic' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628cab'),
+    title: 'War and Peace',
+    author: 'Leo Tolstoy',
+    year: 1869,
+    genres: [ 'Historical Fiction', 'Philosophy' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628cac'),
+    title: 'Pride and Prejudice',
+    author: 'Jane Austen',
+    year: 1813,
+    genres: [ 'Romance', 'Classic' ]
+  },
+  {
+    _id: ObjectId('697c8bc35ea1d229f6628cad'),
+    title: 'The Alchemist',
+    author: 'Paulo Coelho',
+    year: 1988,
+    genres: [ 'Adventure', 'Philosophy' ]
+  }
+]
+
+//=================> Question 15 :
+
+librarySysDB> db.books.deleteMany({year: { $lt: 2000 }})
+{ acknowledged: true, deletedCount: 7 }
+
+//=================> Question 16 :
+
+librarySysDB> db.books.aggregate([{$match:{year:{$gt:2000}}},{$sort:{year:-1}}])
+[
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca3'),
+    title: 'Future',
+    author: 'George Orwell',
+    year: 2022,
+    genres: [ 'Science Fiction' ]
+  },
+  {
+    _id: ObjectId('697c86225ea1d229f6628ca5'),
+    title: 'Brave New World',
+    author: 'Aldous Huxley',
+    year: 2006,
+    genres: [ 'Dystopian', 'Science Fiction' ]
+  }
+]
+
+//=================> Question 17 :
+
+librarySysDB> db.books.aggregate([{$match:{year:{$gt:2000}}},{ $project: { title: 1, author: 1, year: 1, _id: 0 } }])
+[
+  { title: 'Future', author: 'George Orwell', year: 2022 },
+  { title: 'Brave New World', author: 'Aldous Huxley', year: 2006 }
+]
+
+//=================> Question 18 :
+
+librarySysDB> db.books.aggregate([{$unwind:"$genres"},{ $project: { title: 1, genres: 1, _id: 0 } }])
+[
+  { title: 'Future', genres: 'Science Fiction' },
+  { title: 'Brave New World', genres: 'Dystopian' },
+  { title: 'Brave New World', genres: 'Science Fiction' }
+]
+
+//=================> Question 19 :
+
+librarySysDB> db.logs.aggregate([{$lookup: {from: "books",localField:"book_id",foreignField:"_id",as: "book_details"}},{$project: {action: 1,"book_details.title": 1,"book_details.author": 1,"book_details.year": 1,_id: 0}}])
+[
+  {
+    action: 'borrowed',
+    book_details: [ { title: 'Future', author: 'George Orwell', year: 2022 } ]
+  },
+  {
+    action: 'returned',
+    book_details: [ { title: 'Brave New World', author: 'Aldous Huxley', year: 2006 } ]
+  }
+]
+
+
